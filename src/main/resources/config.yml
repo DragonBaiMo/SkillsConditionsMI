@@ -1,0 +1,22 @@
+system:
+  restrictions-folder: "abilities"
+  debug-level: INFO
+
+# -----------------------------------
+# 全局默认技能限制 (__ALL__)
+# 作为所有技能的第一层限制条件，必须先通过全局规则才会检查子规则
+# 子规则可以通过 ignoreAll: true 选项来忽略全局规则
+# -----------------------------------
+default-rule:
+  # 触发器配置说明：
+  # - 具体触发器：[RIGHT_CLICK, ATTACK, LEFT_CLICK] 等
+  # - 所有触发器：[ALL] 表示匹配所有可能的触发方式
+  # - 空列表：[] 默认也会匹配所有触发器
+  triggers:
+    - ALL  # 使用 ALL 匹配所有触发器
+  conditions:
+    placeholders:
+      - "%global_skill_blocked% == false"
+  # 如果不想显示任何反馈，可以配置空的feedback或完全删除feedback部分
+  # feedback:
+  #   # 留空表示静默拦截 

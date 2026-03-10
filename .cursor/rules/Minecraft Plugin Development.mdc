@@ -1,0 +1,133 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+# Minecraft 插件开发的光标规则
+
+在开发 Minecraft 插件时，请遵循以下规则，以确保代码的一致性、可维护性和性能最优化。规则要求针对不同功能使用指定的工具类。
+
+## 1. 数学表达式与公式计算
+
+* **工具类**：`FormulaCalculatorUtil`
+* **适用场景**：
+
+  * 计算数学表达式，如伤害、经验值、经济相关数值。
+  * 处理带变量的表达式，例如基于玩家属性的动态计算。
+* **规则**：
+
+  * 所有数学计算必须使用 `FormulaCalculatorUtil.calculate`。
+  * 带变量的表达式使用 `calculate(String formula, Map<String, Double> variables)`。
+  * 计算前须使用 `validateFormula` 验证公式正确性。
+  * 避免硬编码复杂数学逻辑，应将公式存于配置文件，并用此工具解析。
+* **示例**：
+
+  ```java
+  Map<String, Double> variables = new HashMap<>();
+  variables.put("player_health", player.getHealth());
+  double result = FormulaCalculatorUtil.calculate("min(100, max(0, %player_health%))", variables);
+  ```
+
+## 2. 颜色代码与消息格式化
+
+* **工具类**：`ColorUtil`
+* **适用场景**：
+
+  * 向玩家发送带颜色的消息。
+  * 处理配置文件中的颜色代码。
+* **规则**：
+
+  * 所有面向玩家的消息必须通过 `ColorUtil.translateColors` 转换颜色代码。
+  * 需要时用 `ColorUtil.stripColorCodes` 去除颜色代码。
+  * 对于 Minecraft 1.16 及以上版本服务器，优先使用 RGB 颜色代码（例如 `&#RRGGBB`）以增强视觉效果。
+* **示例**：
+
+  ```java
+  String coloredMessage = ColorUtil.translateColors("&aHello, &b%player_name%!");
+  player.sendMessage(coloredMessage);
+  ```
+
+## 3. 占位符处理
+
+* **工具类**：`PlaceholderUtil`
+* **适用场景**：
+
+  * 解析带占位符的文本，如玩家名或属性。
+  * 支持嵌套占位符和 PlaceholderAPI 集成。
+* **规则**：
+
+  * 所有含占位符的文本必须使用 `PlaceholderUtil.parse` 解析。
+  * 使用 `PlaceholderUtil.register` 注册插件内部解析的自定义占位符。
+  * 在插件启动时调用 `PlaceholderUtil.initialize` 初始化工具。
+  * 对于模块化占位符，使用 `PlaceholderUtil.registerModulePlaceholders`。
+* **示例**：
+
+  ```java
+  String parsedText = PlaceholderUtil.parse(player, "You have %plugin_kills_zombie% zombie kills.");
+  player.sendMessage(parsedText);
+  ```
+
+## 4. 调试与日志记录
+
+* **工具类**：`DebugUtil`
+* **适用场景**：
+
+  * 记录调试信息、警告、错误等日志。
+  * 动态调整日志详细级别。
+* **规则**：
+
+  * 所有日志使用 `DebugUtil` 的方法：`debug`、`info`、`warn` 或 `error`。
+  * 在插件主类中以合适的 `LogLevel` 初始化 `DebugUtil`。
+  * 通过 `LogLevel` 枚举控制日志详细程度（如 `DEBUG`、`INFO`）。
+  * 禁止直接使用 `System.out.println` 或 Bukkit 的 `Logger`。
+* **示例**：
+
+  ```java
+  DebugUtil debug = new DebugUtil(this, LogLevel.DEBUG);
+  debug.info("Plugin enabled successfully.");
+  debug.debug("Player " + player.getName() + " joined the game.");
+  ```
+
+## 5. 条件表达式求值
+
+* **工具类**：`PlaceholderConditionEvaluator`
+* **适用场景**：
+
+  * 评估复杂条件，如权限检测或任务完成条件。
+  * 支持占位符、逻辑运算符及数学表达式。
+* **规则**：
+
+  * 所有条件通过 `PlaceholderConditionEvaluator.parse` 或 `checkAllLines` 求值。
+  * 对异步操作使用 `parseAndEvaluateAsync` 或 `checkAllLinesAsync`，避免阻塞主线程。
+  * 在插件启动时调用 `PlaceholderConditionEvaluator.init` 初始化。
+  * 确保占位符与 `PlaceholderUtil` 注册的一致。
+* **示例**：
+
+  ```java
+  boolean result = PlaceholderConditionEvaluator.parse(player, "%player_health% > 10 && %player_level% >= 5");
+  if (result) {
+      player.sendMessage("You meet the requirements!");
+  }
+  ```
+
+## 通用指导原则
+
+* **性能**：
+
+  * 避免在高频操作（如发送消息、占位符解析）中重复计算。
+  * 对耗时任务使用异步方法，如复杂条件判断。
+* **配置**：
+
+  * 公式、消息模板等内容应存于配置文件，避免硬编码。
+  * 使用工具方法动态加载和解析配置。
+* **错误处理**：
+
+  * 捕获并通过 `DebugUtil` 记录工具方法抛出的异常，防止程序崩溃。
+* **版本兼容**：
+
+  * 兼顾 Minecraft 版本差异（如 RGB 颜色仅支持 1.16+）。
+  * 对不支持的版本提供降级方案或用户提示。
+
+## 总结
+
+遵循以上规则，能够保证代码清晰、模块化，易于维护和扩展。每个工具类聚焦于特定领域，减少代码重复，提高开发效率。

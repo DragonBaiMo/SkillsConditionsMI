@@ -1,0 +1,63 @@
+ability-restrictions:
+  FIREBALL:
+    triggers:
+      - RIGHT_CLICK
+    conditions:
+      placeholders:
+        - "%player_level% >= 30"
+    feedback:
+      actionbar: "§c达到30级后即可释放 §6火球术§c！"
+
+  ICE_SPIKE:
+    triggers:
+      - SHIFT_RIGHT_CLICK
+    conditions:
+      placeholders:
+        - "%player_mana% >= 20"
+        - "%player_level% >= 15"
+    feedback:
+      actionbar: "§b你需要至少 §320 点法力 §b来施放 §6寒冰尖刺§b！"
+      chat: "§b[技能提醒] §c法力不足或等级不够，无法施放 §6寒冰尖刺§c。"
+      title:
+        title: "§c施法失败"
+        subtitle: "§7法力或等级不足"
+      sound:
+        namespace: "minecraft"
+        key: "entity.villager.no"
+        volume: 1.0
+        pitch: 0.8
+
+  HEAL:
+    triggers:
+      - RIGHT_CLICK
+      - SNEAK
+    conditions:
+      placeholders:
+        - "%player_health% < 10"
+    feedback:
+      chat: "§a只有在生命值少于 §c10 ♥ §a时才能使用 §e治疗术§a！"
+
+  # 示例：使用 ALL 触发器匹配所有触发方式
+  LIGHTNING_BOLT:
+    triggers:
+      - ALL  # 匹配所有可能的触发方式（右键、左键、潜行等）
+    conditions:
+      placeholders:
+        - "%player_level% >= 50"
+        - "%weather_thundering% == true"
+    feedback:
+      actionbar: "§e雷电术 §c需要在雷雨天气且达到50级时才能释放！"
+      title:
+        title: "§6⚡ 施法条件不足 ⚡"
+        subtitle: "§7需要雷雨天气 + 50级"
+
+  # 示例：忽略全局规则的技能配置
+  ADMIN_SKILL:
+    triggers:
+      - ALL
+    ignoreAll: true  # 忽略全局规则，只检查当前子规则
+    conditions:
+      placeholders:
+        - "%player_permission_admin% == true"
+    feedback:
+      actionbar: "§c只有管理员才能使用此技能！"

@@ -1,0 +1,15 @@
+name: SkillsConditionsMI
+version: "${project.version}"
+main: com.baimo.skillsConditionsMI.SkillsConditionsMI
+api-version: "1.20"
+depend: [MythicLib, MMOItems, PlaceholderAPI]
+description: "条件化拦截 MMOItems 技能的插件"
+commands:
+  skillsconditionsmi:
+    description: SkillsConditionsMI 主命令
+    aliases: [scmi]
+    usage: /<command> reload
+permissions:
+  skillsconditionsmi.reload:
+    description: 重新加载插件配置
+    default: op
